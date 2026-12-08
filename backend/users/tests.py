@@ -1,3 +1,4 @@
+import secrets
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
@@ -10,11 +11,12 @@ class AuthAPITests(APITestCase):
     def setUp(self):
         self.register_url = reverse("register")
         self.token_url = reverse("token_obtain_pair")
+        self.password = secrets.token_urlsafe(16)
         self.profile_url = reverse("profile")
         self.user_data = {
             "username": "testcandidate",
             "email": "candidate@example.com",
-            "password": "Password123!",
+            "password": self.password,
             "first_name": "John",
             "last_name": "Doe",
             "phone": "1234567890",
@@ -32,7 +34,7 @@ class AuthAPITests(APITestCase):
         # Obtain JWT
         login_res = self.client.post(
             self.token_url,
-            {"username": "testcandidate", "password": "Password123!"},
+            {"username": "testcandidate", "password": self.password},
             format="json",
         )
         self.assertEqual(login_res.status_code, status.HTTP_200_OK)
